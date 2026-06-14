@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1D9E75">
+<title>Solicitud de Diesel — PLATANARES</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root{
+  --green:#1D9E75;--green-l:#E1F5EE;--green-d:#0F6E56;
+  --amber:#EF9F27;--amber-l:#FAEEDA;--amber-d:#854F0B;
+  --blue:#185FA5;--blue-l:#E6F1FB;
+  --red:#A32D2D;--red-l:#FCEBEB;
+  --bg:#F7F6F2;--surf:#FFFFFF;--surf2:#F1EFE8;
+  --bdr:#E2E0D8;--bdr2:#C8C6BC;
+  --txt:#1A1A18;--txt2:#5A5A56;--txt3:#8A8A84;
+  --r:12px;--rs:8px;
+  --sans:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:40px}
+
+/* HEADER */
+.top-bar{background:var(--surf);border-bottom:1px solid var(--bdr);padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
+.top-logo{height:38px;object-fit:contain}
+.top-info{}
+.top-name{font-size:14px;font-weight:600;font-family:var(--mono)}
+.top-sub{font-size:11px;color:var(--txt2)}
+
+/* SCREENS */
+.screen{display:none;padding:16px;max-width:540px;margin:0 auto}
+.screen.active{display:block}
+
+/* STEP INDICATOR */
+.steps{display:flex;align-items:center;margin-bottom:20px;gap:0}
+.step{display:flex;flex-direction:column;align-items:center;flex:1}
+.step-circle{width:30px;height:30px;border-radius:50%;border:2px solid var(--bdr);background:var(--surf);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--txt3);transition:all .3s}
+.step.done .step-circle{background:var(--green);border-color:var(--green);color:#fff}
+.step.active .step-circle{background:var(--green-l);border-color:var(--green);color:var(--green-d)}
+.step-label{font-size:10px;color:var(--txt3);margin-top:4px;text-align:center}
+.step.active .step-label{color:var(--green-d);font-weight:500}
+.step.done .step-label{color:var(--green-d)}
+.step-line{flex:1;height:2px;background:var(--bdr);transition:background .3s;margin-top:-16px}
+.step-line.done{background:var(--green)}
+
+/* CARDS */
+.card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);padding:1.2rem;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:600;color:var(--txt2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+
+/* FORM */
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fg label{font-size:13px;font-weight:500;color:var(--txt)}
+.fg label .req{color:var(--red);margin-left:2px}
+.fg input,.fg select,.fg textarea{padding:11px 13px;border:1.5px solid var(--bdr);border-radius:var(--rs);font-family:var(--sans);font-size:14px;color:var(--txt);background:var(--surf);outline:none;transition:border .15s;width:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--green)}
+.fg textarea{resize:vertical;min-height:70px}
+.fg .hint{font-size:11px;color:var(--txt3);margin-top:2px}
+
+/* URGENCY SELECTOR */
+.urg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.urg-card{padding:14px 10px;border:2px solid var(--bdr);border-radius:var(--rs);cursor:pointer;text-align:center;transition:all .2s}
+.urg-card i{font-size:24px;display:block;margin-bottom:6px}
+.urg-card .ut{font-size:13px;font-weight:600}
+.urg-card .us{font-size:11px;color:var(--txt3);margin-top:2px}
+.urg-card.sel-normal{border-color:var(--blue);background:var(--blue-l)}
+.urg-card.sel-normal i{color:var(--blue)}
+.urg-card.sel-urgente{border-color:var(--red);background:var(--red-l)}
+.urg-card.sel-urgente i{color:var(--red)}
+
+/* EQUIPMENT SELECTOR */
+.eq-list{display:flex;flex-direction:column;gap:8px}
+.eq-item{display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--bdr);border-radius:var(--rs);cursor:pointer;transition:all .15s;background:var(--surf)}
+.eq-item:hover,.eq-item.sel{border-color:var(--blue);background:var(--blue-l)}
+.eq-ic{width:36px;height:36px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.eq-ic i{font-size:18px;color:#fff}
+.eq-name{font-size:13px;font-weight:500}
+.eq-meta{font-size:11px;color:var(--txt3)}
+
+/* BUTTONS */
+.btn-p{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:13px 16px;background:var(--green);color:#fff;border:none;border-radius:var(--rs);font-size:15px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:background .15s;margin-top:4px}
+.btn-p:hover{background:var(--green-d)}
+.btn-p:disabled{background:var(--bdr2);cursor:not-allowed}
+.btn-o{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:12px 16px;background:transparent;border:1.5px solid var(--bdr2);border-radius:var(--rs);font-size:14px;cursor:pointer;color:var(--txt);font-family:var(--sans);transition:all .15s;margin-top:8px}
+.btn-o:hover{border-color:var(--green);color:var(--green-d)}
+
+/* ALERT */
+.alert{padding:11px 14px;border-radius:var(--rs);font-size:13px;margin-bottom:12px;display:none;align-items:center;gap:8px}
+.al-err{background:var(--red-l);color:var(--red);border:1px solid #F09595}
+.al-ok{background:var(--green-l);color:var(--green-d);border:1px solid #5DCAA5}
+
+/* SUCCESS SCREEN */
+.success-icon{width:72px;height:72px;border-radius:50%;background:var(--green-l);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.success-icon i{font-size:36px;color:var(--green-d)}
+.success-title{font-size:20px;font-weight:600;text-align:center;margin-bottom:8px}
+.success-sub{font-size:14px;color:var(--txt2);text-align:center;margin-bottom:20px;line-height:1.6}
+.sol-summary{background:var(--surf2);border-radius:var(--rs);padding:14px}
+.sol-row{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--bdr);font-size:13px;gap:8px}
+.sol-row:last-child{border-bottom:none}
+.sol-lbl{color:var(--txt2);flex-shrink:0}
+.sol-val{font-weight:500;text-align:right}
+.sol-num{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--green-d);text-align:center;margin-bottom:8px}
+
+/* URGENCY BADGE */
+.badge-urgente{display:inline-flex;align-items:center;gap:4px;background:var(--red-l);color:var(--red);padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-normal{display:inline-flex;align-items:center;gap:4px;background:var(--blue-l);color:var(--blue);padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+
+/* EMPTY STATE */
+.no-equipos{text-align:center;padding:24px;color:var(--txt3);font-size:13px}
+
+/* STORAGE KEY NOTE */
+.storage-note{font-size:11px;color:var(--txt3);text-align:center;margin-top:16px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-info">
+    <div class="top-name">PLATANARES, S.A DE C.V.</div>
+    <div class="top-sub"><i class="ti ti-gas-station"></i> Solicitud de despacho diesel · Pipa móvil</div>
+  </div>
+</div>
+
+<!-- SCREEN 1: TÉCNICO ID -->
+<div class="screen active" id="sc-tecnico">
+  <div style="margin:20px 0 16px">
+    <div style="font-size:18px;font-weight:600;margin-bottom:4px">Nueva solicitud</div>
+    <div style="font-size:13px;color:var(--txt2)">Completa los datos para solicitar un despacho de la pipa móvil</div>
+  </div>
+
+  <!-- Steps -->
+  <div class="steps" style="margin-bottom:20px">
+    <div class="step active" id="stp0"><div class="step-circle">1</div><div class="step-label">Técnico</div></div>
+    <div class="step-line" id="sl01"></div>
+    <div class="step" id="stp1"><div class="step-circle">2</div><div class="step-label">Equipo</div></div>
+    <div class="step-line" id="sl12"></div>
+    <div class="step" id="stp2"><div class="step-circle">3</div><div class="step-label">Detalles</div></div>
+    <div class="step-line" id="sl23"></div>
+    <div class="step" id="stp3"><div class="step-circle">4</div><div class="step-label">Confirmar</div></div>
+  </div>
+
+  <div id="al-tec" class="alert al-err"></div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-user-check"></i>¿Quién solicita?</div>
+    <div class="fg">
+      <label>Tu nombre completo <span class="req">*</span></label>
+      <select id="tec-sel">
+        <option value="">— Selecciona tu nombre —</option>
+      </select>
+      <div class="hint">Si tu nombre no aparece, contacta al administrador del sistema</div>
+    </div>
+  </div>
+
+  <button class="btn-p" onclick="goStep2()"><i class="ti ti-arrow-right"></i>Continuar</button>
+</div>
+
+<!-- SCREEN 2: EQUIPO -->
+<div class="screen" id="sc-equipo">
+  <div style="margin:20px 0 16px">
+    <div style="font-size:17px;font-weight:600;margin-bottom:4px">Selecciona el equipo</div>
+    <div style="font-size:13px;color:var(--txt2)">¿A qué equipo o vehículo se le despachará el diesel?</div>
+  </div>
+
+  <div id="al-eq" class="alert al-err"></div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-tractor"></i>Equipo / vehículo</div>
+    <div class="eq-list" id="eq-list">
+      <div class="no-equipos"><i class="ti ti-loader" style="font-size:24px"></i><br>Cargando equipos...</div>
+    </div>
+  </div>
+
+  <button class="btn-p" onclick="goStep3()"><i class="ti ti-arrow-right"></i>Continuar</button>
+  <button class="btn-o" onclick="goBack(1)"><i class="ti ti-arrow-left"></i>Atrás</button>
+</div>
+
+<!-- SCREEN 3: DETALLES -->
+<div class="screen" id="sc-detalles">
+  <div style="margin:20px 0 16px">
+    <div style="font-size:17px;font-weight:600;margin-bottom:4px">Detalles de la solicitud</div>
+    <div style="font-size:13px;color:var(--txt2)">Indica el área, los galones y cuándo lo necesitas</div>
+  </div>
+
+  <div id="al-det" class="alert al-err"></div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-clipboard-list"></i>Información del despacho</div>
+    <div class="fg">
+      <label>Área / cultivo / ubicación en campo <span class="req">*</span></label>
+      <input type="text" id="d-area" placeholder="Ej: Caña bloque 3, Maíz parcela B, Pozo norte...">
+    </div>
+    <div class="fg">
+      <label>Galones estimados <span class="req">*</span></label>
+      <input type="number" id="d-gal" placeholder="0.00" min="1" step="0.5">
+      <div class="hint">Estimado — el operador confirmará la cantidad real al despachar</div>
+    </div>
+    <div class="fg">
+      <label>Fecha que se necesita <span class="req">*</span></label>
+      <input type="date" id="d-fecha">
+    </div>
+    <div class="fg">
+      <label>Hora aproximada</label>
+      <input type="time" id="d-hora" placeholder="06:00">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-alert-triangle"></i>Urgencia</div>
+    <div class="urg-row">
+      <div class="urg-card" id="urg-normal" onclick="setUrgencia('normal')">
+        <i class="ti ti-clock" style="color:var(--blue)"></i>
+        <div class="ut">Normal</div>
+        <div class="us">Puede esperar su turno en la cola</div>
+      </div>
+      <div class="urg-card" id="urg-urgente" onclick="setUrgencia('urgente')">
+        <i class="ti ti-flame" style="color:var(--red)"></i>
+        <div class="ut">Urgente</div>
+        <div class="us">Prioridad alta, se sube a la lista</div>
+      </div>
+    </div>
+    <div id="al-urg" style="font-size:12px;color:var(--txt3);margin-top:8px;display:none">
+      <i class="ti ti-info-circle"></i> Las solicitudes urgentes requieren justificación del administrador.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-notes"></i>Observaciones</div>
+    <div class="fg">
+      <textarea id="d-obs" placeholder="Información adicional para el administrador o el operador de la pipa..."></textarea>
+    </div>
+  </div>
+
+  <button class="btn-p" onclick="goStep4()"><i class="ti ti-eye"></i>Revisar solicitud</button>
+  <button class="btn-o" onclick="goBack(2)"><i class="ti ti-arrow-left"></i>Atrás</button>
+</div>
+
+<!-- SCREEN 4: CONFIRMAR -->
+<div class="screen" id="sc-confirm">
+  <div style="margin:20px 0 16px">
+    <div style="font-size:17px;font-weight:600;margin-bottom:4px">Confirmar solicitud</div>
+    <div style="font-size:13px;color:var(--txt2)">Revisa los datos antes de enviar</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-clipboard-check"></i>Resumen</div>
+    <div class="sol-summary" id="resumen-sol"></div>
+  </div>
+
+  <div id="al-conf" class="alert al-err"></div>
+
+  <button class="btn-p" id="btn-enviar" onclick="enviarSolicitud()">
+    <i class="ti ti-send"></i>Enviar solicitud
+  </button>
+  <button class="btn-o" onclick="goBack(3)"><i class="ti ti-arrow-left"></i>Editar</button>
+</div>
+
+<!-- SCREEN 5: ÉXITO -->
+<div class="screen" id="sc-exito">
+  <div style="padding:24px 0">
+    <div class="success-icon"><i class="ti ti-circle-check"></i></div>
+    <div class="success-title">¡Solicitud enviada!</div>
+    <div class="success-sub">Tu solicitud fue registrada exitosamente.<br>El administrador la revisará y agendará el despacho.</div>
+
+    <div class="card">
+      <div class="sol-num" id="sol-numero">SOL-0000</div>
+      <div class="sol-summary" id="sol-resumen-final"></div>
+    </div>
+
+    <div style="background:var(--amber-l);border:1px solid var(--amber);border-radius:var(--rs);padding:12px;font-size:13px;color:var(--amber-d);margin-top:14px;display:flex;gap:8px;align-items:flex-start">
+      <i class="ti ti-bell" style="flex-shrink:0;margin-top:1px"></i>
+      <span>El administrador coordinará el despacho contigo. Puedes cerrar esta ventana.</span>
+    </div>
+
+    <button class="btn-o" onclick="nuevaSolicitud()" style="margin-top:16px">
+      <i class="ti ti-plus"></i>Hacer otra solicitud
+    </button>
+    <div class="storage-note">Solicitud guardada en el sistema FuelControl · PLATANARES, S.A DE C.V.</div>
+  </div>
+</div>
+
+<script>
+// ===== SHARED STORAGE KEY (same as main app) =====
+const SK = 'fc_v3';
+const SOL_KEY = 'fc_solicitudes';
+
+let state = { tecnicos:[], equipos:[], empresa:'PLATANARES, S.A DE C.V.' };
+let solicitudes = [];
+let sol = { tecnico:'', tecnicoId:null, equipo:null, area:'', galones:0, fecha:'', hora:'', urgencia:'normal', obs:'', id:null };
+let currentStep = 1;
+let solCounter = 1;
+
+const EQ_ICONS = {'Vehículo':'ti-car','Tractor':'ti-tractor','Pozo de riego':'ti-ripple','Maquinaria':'ti-engine','Generador':'ti-bolt','Otro':'ti-tool'};
+const EQ_COLORS = {'Vehículo':'#185FA5','Tractor':'#1D9E75','Pozo de riego':'#854F0B','Maquinaria':'#A32D2D','Generador':'#533AB7','Otro':'#5A5A56'};
+
+function loadData() {
+  try {
+    const d = localStorage.getItem(SK);
+    if (d) {
+      const p = JSON.parse(d);
+      state.tecnicos = p.tecnicos || [];
+      state.equipos = p.equipos || [];
+      state.empresa = p.empresa || 'PLATANARES, S.A DE C.V.';
+    }
+    const s = localStorage.getItem(SOL_KEY);
+    if (s) {
+      const sp = JSON.parse(s);
+      solicitudes = sp.solicitudes || [];
+      solCounter = sp.counter || 1;
+    }
+  } catch(e) {}
+}
+
+function saveSolicitudes() {
+  try { localStorage.setItem(SOL_KEY, JSON.stringify({ solicitudes, counter: solCounter })); } catch(e) {}
+}
+
+function init() {
+  loadData();
+  // Populate técnicos dropdown
+  const sel = document.getElementById('tec-sel');
+  if (state.tecnicos.length) {
+    state.tecnicos.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      opt.textContent = t.nombre + (t.esp ? ' — ' + t.esp : '');
+      sel.appendChild(opt);
+    });
+  } else {
+    sel.innerHTML = '<option value="">Sin técnicos configurados en el sistema</option>';
+  }
+  // Set default date to tomorrow
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  document.getElementById('d-fecha').value = tomorrow.toISOString().slice(0,10);
+  document.getElementById('d-hora').value = '07:00';
+  setUrgencia('normal');
+}
+
+// ===== STEPS =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function updateStepUI(active) {
+  for (let i=0; i<4; i++) {
+    const circle = document.getElementById('stp'+i);
+    if (i < active-1) { circle.className='step done'; circle.querySelector('.step-circle').innerHTML='<i class="ti ti-check" style="font-size:12px"></i>'; }
+    else if (i === active-1) circle.className='step active';
+    else circle.className='step';
+  }
+  const lines = ['sl01','sl12','sl23'];
+  lines.forEach((id,i) => {
+    const el = document.getElementById(id);
+    if(el) el.className = 'step-line' + (i < active-1 ? ' done' : '');
+  });
+}
+
+function goStep2() {
+  const sel = document.getElementById('tec-sel');
+  if (!sel.value) { showAlert('al-tec','Selecciona tu nombre para continuar'); return; }
+  const tec = state.tecnicos.find(t => t.id == sel.value);
+  sol.tecnicoId = sel.value;
+  sol.tecnico = tec ? tec.nombre : sel.options[sel.selectedIndex].text;
+  renderEquipos();
+  updateStepUI(2);
+  showScreen('sc-equipo');
+}
+
+function renderEquipos() {
+  const el = document.getElementById('eq-list');
+  if (!state.equipos.length) {
+    el.innerHTML = '<div class="no-equipos"><i class="ti ti-alert-circle" style="font-size:28px;color:var(--txt3)"></i><br>Sin equipos registrados en el sistema</div>';
+    return;
+  }
+  // Filter only field equipment (exclude station-only types if needed)
+  el.innerHTML = state.equipos.map(e => `
+    <div class="eq-item${sol.equipo && sol.equipo.id==e.id?' sel':''}" id="eqi-${e.id}" onclick="selEquipo(${e.id})">
+      <div class="eq-ic" style="background:${EQ_COLORS[e.tipo]||'#5A5A56'}">
+        <i class="ti ${EQ_ICONS[e.tipo]||'ti-tool'}"></i>
+      </div>
+      <div>
+        <div class="eq-name">${e.nombre}</div>
+        <div class="eq-meta">${e.tipo} · Placa: ${e.placa} · N°: ${e.numEq}</div>
+      </div>
+      ${sol.equipo && sol.equipo.id==e.id ? '<i class="ti ti-circle-check" style="color:var(--blue);font-size:20px;margin-left:auto"></i>' : ''}
+    </div>`).join('');
+}
+
+function selEquipo(id) {
+  const eq = state.equipos.find(e => e.id == id);
+  if (!eq) return;
+  sol.equipo = eq;
+  document.querySelectorAll('.eq-item').forEach(el => el.classList.remove('sel'));
+  const el = document.getElementById('eqi-'+id);
+  if (el) {
+    el.classList.add('sel');
+    el.innerHTML = el.innerHTML.replace(/<i class="ti ti-circle-check[^>]*><\/i>/g,'');
+    el.innerHTML += '<i class="ti ti-circle-check" style="color:var(--blue);font-size:20px;margin-left:auto"></i>';
+  }
+}
+
+function goStep3() {
+  if (!sol.equipo) { showAlert('al-eq','Selecciona el equipo que necesita diesel'); return; }
+  updateStepUI(3);
+  showScreen('sc-detalles');
+}
+
+function setUrgencia(u) {
+  sol.urgencia = u;
+  document.getElementById('urg-normal').className = 'urg-card' + (u==='normal'?' sel-normal':'');
+  document.getElementById('urg-urgente').className = 'urg-card' + (u==='urgente'?' sel-urgente':'');
+  document.getElementById('al-urg').style.display = u==='urgente' ? 'block' : 'none';
+}
+
+function goStep4() {
+  const area = document.getElementById('d-area').value.trim();
+  const gal = parseFloat(document.getElementById('d-gal').value);
+  const fecha = document.getElementById('d-fecha').value;
+  if (!area) { showAlert('al-det','Indica el área o ubicación en campo'); return; }
+  if (!gal || gal <= 0) { showAlert('al-det','Ingresa la cantidad estimada de galones'); return; }
+  if (!fecha) { showAlert('al-det','Selecciona la fecha en que lo necesitas'); return; }
+  sol.area = area;
+  sol.galones = gal;
+  sol.fecha = fecha;
+  sol.hora = document.getElementById('d-hora').value || '07:00';
+  sol.obs = document.getElementById('d-obs').value.trim();
+  // Render summary
+  renderResumen('resumen-sol');
+  updateStepUI(4);
+  showScreen('sc-confirm');
+}
+
+function renderResumen(targetId) {
+  const fechaFmt = new Date(sol.fecha + 'T12:00').toLocaleDateString('es-SV',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById(targetId).innerHTML = `
+    <div class="sol-row"><span class="sol-lbl">Técnico</span><span class="sol-val">${sol.tecnico}</span></div>
+    <div class="sol-row"><span class="sol-lbl">Equipo</span><span class="sol-val">${sol.equipo.nombre}</span></div>
+    <div class="sol-row"><span class="sol-lbl">Tipo</span><span class="sol-val">${sol.equipo.tipo}</span></div>
+    <div class="sol-row"><span class="sol-lbl">Placa / N°</span><span class="sol-val">${sol.equipo.placa} / ${sol.equipo.numEq}</span></div>
+    <div class="sol-row"><span class="sol-lbl">Área / cultivo</span><span class="sol-val">${sol.area}</span></div>
+    <div class="sol-row"><span class="sol-lbl">Galones est.</span><span class="sol-val" style="font-family:var(--mono);font-weight:600">${sol.galones.toFixed(2)} Gal</span></div>
+    <div class="sol-row"><span class="sol-lbl">Fecha necesaria</span><span class="sol-val">${fechaFmt}</span></div>
+    <div class="sol-row"><span class="sol-lbl">Hora aprox.</span><span class="sol-val">${sol.hora}</span></div>
+    <div class="sol-row"><span class="sol-lbl">Urgencia</span><span class="sol-val"><span class="${sol.urgencia==='urgente'?'badge-urgente':'badge-normal'}"><i class="ti ${sol.urgencia==='urgente'?'ti-flame':'ti-clock'}"></i>${sol.urgencia==='urgente'?'URGENTE':'Normal'}</span></span></div>
+    ${sol.obs ? `<div class="sol-row"><span class="sol-lbl">Observaciones</span><span class="sol-val">${sol.obs}</span></div>` : ''}
+  `;
+}
+
+function enviarSolicitud() {
+  const btn = document.getElementById('btn-enviar');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader"></i> Enviando...';
+  setTimeout(() => {
+    const id = 'SOL-' + String(solCounter).padStart(4,'0');
+    solCounter++;
+    const nuevaSol = {
+      id,
+      tecnico: sol.tecnico,
+      tecnicoId: sol.tecnicoId,
+      equipo: sol.equipo.nombre,
+      equipoId: sol.equipo.id,
+      tipoEquipo: sol.equipo.tipo,
+      placa: sol.equipo.placa,
+      numEq: sol.equipo.numEq,
+      area: sol.area,
+      galones: sol.galones,
+      fechaSolicitada: sol.fecha,
+      hora: sol.hora,
+      urgencia: sol.urgencia,
+      obs: sol.obs,
+      estado: 'pendiente',
+      fechaCreacion: new Date().toISOString(),
+      fechaAgendada: null,
+      notaAdmin: ''
+    };
+    solicitudes.unshift(nuevaSol);
+    saveSolicitudes();
+    syncSolicitudToSheets(nuevaSol);
+    // Show success
+    document.getElementById('sol-numero').textContent = id;
+    renderResumen('sol-resumen-final');
+    updateStepUI(5);
+    showScreen('sc-exito');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-send"></i>Enviar solicitud';
+  }, 800);
+}
+
+function goBack(toStep) {
+  const screens = ['sc-tecnico','sc-equipo','sc-detalles','sc-confirm'];
+  updateStepUI(toStep);
+  showScreen(screens[toStep-1]);
+}
+
+function nuevaSolicitud() {
+  sol = { tecnico:'', tecnicoId:null, equipo:null, area:'', galones:0, fecha:'', hora:'07:00', urgencia:'normal', obs:'', id:null };
+  document.getElementById('tec-sel').value = '';
+  document.getElementById('d-area').value = '';
+  document.getElementById('d-gal').value = '';
+  document.getElementById('d-obs').value = '';
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+  document.getElementById('d-fecha').value = tomorrow.toISOString().slice(0,10);
+  document.getElementById('d-hora').value = '07:00';
+  setUrgencia('normal');
+  updateStepUI(1);
+  showScreen('sc-tecnico');
+}
+
+function showAlert(id, msg) {
+  const el = document.getElementById(id);
+  el.innerHTML = '<i class="ti ti-alert-circle"></i> ' + msg;
+  el.style.display = 'flex';
+  setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+
+
+// ===== GOOGLE SHEETS SYNC =====
+function syncSolicitudToSheets(s) {
+  try {
+    fetch('https://script.google.com/macros/s/AKfycbxQhipcsUXa1DNADJUKOxqh5tdaVLuhO0Hmjwk1PRx_WOjONgrjjWrtTCZaCHD9Pm6y0w/exec', {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        tipo:'solicitud',
+        id:s.id, estado:s.estado, urgencia:s.urgencia,
+        tecnico:s.tecnico, equipo:s.equipo,
+        tipoEquipo:s.tipoEquipo||'', placa:s.placa||'', numEq:s.numEq||'',
+        area:s.area, galones:s.galones,
+        fechaSolicitada:s.fechaSolicitada, hora:s.hora||'',
+        obs:s.obs||''
+      })
+    }).catch(function(e){console.log('Sync error:',e);});
+  } catch(e){console.log('Sync failed:',e);}
+}
+
+init();
+</script>
+</body>
+</html>
